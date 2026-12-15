@@ -1,0 +1,29 @@
+menu "Coletor de ativos"
+    config COLETOR_ID
+        string "Identificador do coletor (topico MQTT coletor/<id>/...)"
+        default "p4-01"
+    config COLETOR_MQTT_URI
+        string "URI do broker MQTT"
+        default "mqtt://192.0.2.10:1883"
+    config COLETOR_OTA_TOKEN
+        string "Token da atualizacao pela rede (vazio = OTA desligada)"
+        default ""
+    config COLETOR_VARRE_S
+        int "Intervalo da varredura ARP (s)"
+        default 60
+    config COLETOR_DCP_S
+        int "Intervalo do PROFINET DCP Identify-All (s, 0 = desligado)"
+        default 300
+    config COLETOR_PUBLICA_S
+        int "Intervalo do snapshot de ativos (s)"
+        default 10
+    config COLETOR_MDC
+        int "GPIO MDC"
+        default 31
+    config COLETOR_MDIO
+        int "GPIO MDIO"
+        default 52
+    config COLETOR_PHY_RST
+        int "GPIO reset do PHY"
+        default 51
+endmenu

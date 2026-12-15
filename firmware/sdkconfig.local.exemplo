@@ -1,0 +1,5 @@
+# Copie para sdkconfig.local e preencha. O sdkconfig.local fica fora do git.
+CONFIG_COLETOR_ID="p4-01"
+CONFIG_COLETOR_MQTT_URI="mqtt://USUARIO:SENHA@192.0.2.10:1883"
+# Vazio = atualização pela rede desligada
+CONFIG_COLETOR_OTA_TOKEN=""

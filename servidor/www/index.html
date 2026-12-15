@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="pt-BR" style="color-scheme:dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ativos da rede · ao vivo</title>
+<style>
+:root{--bg:#101010;--s:#191919;--s2:#222;--l:#303030;--t:#efefef;--m:#9c9c9c;--a:#338ced;--ok:#0aac23;--wa:#fbb315;--er:#dc3c3d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px/1.45 system-ui,Roboto,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:14px 20px}
+h1{font-size:19px;margin:0;margin-right:auto}h2{font-size:13px;font-weight:600;margin:0 0 10px;color:var(--t)}h2 small{color:var(--m);font-weight:400}
+.pill{background:var(--s);border:1px solid var(--l);border-radius:99px;padding:4px 11px;font-size:12.5px}
+button,input,select{font:inherit;color:var(--t);background:var(--s2);border:1px solid var(--l);border-radius:8px;padding:6px 12px}
+button{cursor:pointer}button:hover,button:focus-visible{border-color:var(--a)}
+main{padding:0 20px 24px;display:grid;gap:14px}
+.k{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.c{background:var(--s);border:1px solid var(--l);border-radius:12px;padding:14px 16px;min-width:0}
+.k b{display:block;font-size:32px;line-height:1.15;font-weight:650}.k span{color:var(--m);font-size:12.5px}
+.g{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+@media(max-width:900px){.k{grid-template-columns:repeat(2,1fr)}.g{grid-template-columns:minmax(0,1fr)}main,header{padding-left:12px;padding-right:12px}}
+#gr{position:relative;height:200px}svg{display:block;width:100%;height:100%}svg text{fill:var(--m);font-size:11px}
+#tip{position:absolute;pointer-events:none;background:#000c;border:1px solid var(--l);border-radius:8px;padding:5px 9px;font-size:12px;display:none;white-space:nowrap}
+.b{display:grid;grid-template-columns:76px 1fr 52px;gap:8px;align-items:center;font-size:12.5px;height:22px}.b i{display:block;height:10px;background:var(--a);border-radius:0 4px 4px 0;min-width:1px;transition:width .4s}.b em{font-style:normal;text-align:right;color:var(--m)}
+.f{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.f input{flex:1;min-width:160px}
+#ds{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:8px}
+.d{background:var(--s2);border:1px solid var(--l);border-radius:10px;padding:8px 10px;text-align:left;min-width:0;font-size:12px}
+.d b{display:block;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.d div{color:var(--m);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.d.x{opacity:.5}.d.n{border-color:var(--wa)}.d.p{animation:p 1.1s}@keyframes p{0%{background:#23476d;border-color:var(--a)}}
+@media(prefers-reduced-motion:reduce){.d.p{animation:none}}
+.st{display:flex;gap:1px;margin-top:7px;height:7px}.st i{flex:1;background:#3a3a3a;border-radius:1px}.st i.s{background:var(--ok)}.st i.v{background:transparent}
+#ev{max-height:430px;overflow:auto;font-size:12.5px}#ev div{padding:6px 0;border-bottom:1px solid var(--l);overflow-wrap:anywhere}#ev time{color:var(--m);margin-right:6px}
+dialog{background:var(--s);color:var(--t);border:1px solid var(--l);border-radius:14px;max-width:520px;width:92vw}dialog td{padding:5px 8px;vertical-align:top;overflow-wrap:anywhere}dialog td:first-child{color:var(--m);white-space:nowrap}dialog::backdrop{background:#000a}
+.v{color:var(--m)}
+</style></head><body>
+<header><h1>Ativos da rede</h1><span id="cs"></span><span class="pill" id="cx" role="status">conectando…</span><button id="vr">Varrer agora</button></header>
+<main>
+<div class="k">
+ <div class="c"><b id="k1">–</b><span>presentes agora</span></div><div class="c"><b id="k2">–</b><span>conhecidos no total</span></div>
+ <div class="c"><b id="k3">–</b><span>novos em 24 h</span></div><div class="c"><b id="k4">–</b><span>quadros por segundo</span></div>
+ <div class="c"><b id="k5">–</b><span>tráfego visto pelo coletor</span></div></div>
+<div class="g"><div class="c"><h2>Quadros por segundo <small>últimos 5 minutos · <span id="qc"></span></small></h2><div id="gr"><svg id="sv" role="img" aria-label="Quadros por segundo nos últimos 5 minutos"></svg><div id="tip"></div></div></div>
+ <div class="c"><h2>Protocolos <small>quadros no último minuto</small></h2><div id="pr"></div></div></div>
+<div class="g"><div class="c"><h2>Aparelhos <small>a faixa verde mostra a presença nas últimas 24 h</small></h2>
+ <div class="f"><input id="q" type="search" placeholder="Buscar nome, IP, MAC ou fabricante" aria-label="Buscar aparelho"><select id="so" aria-label="Filtro"><option value="t">Todos</option><option value="p">Presentes</option><option value="a">Ausentes</option><option value="n">Novos em 24 h</option><option value="s">Sem nome</option></select><select id="or" aria-label="Ordem"><option value="ip">Por IP</option><option value="taxa">Mais falantes</option><option value="rec">Mais recentes</option></select></div><div id="ds"></div></div>
+ <div class="c"><h2>Acontecimentos</h2><div id="ev"></div></div></div>
+</main><dialog id="dl"><h2 id="dn"></h2><table id="dt"></table><form method="dialog" style="text-align:right;margin-top:10px"><button>Fechar</button></form></dialog>
+<script>
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),N=(n,d=0)=>(+n||0).toLocaleString('pt-BR',{maximumFractionDigits:d});
+const H=t=>new Date(t*1e3).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),DH=t=>new Date(t*1e3).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+const bps=b=>b>=1e6?N(b/1e6,1)+' Mb/s':N(b/1e3,1)+' kb/s';
+let S={ativos:[],coletores:{},vivo:{},eventos:[],presenca:{},slot:0,desde:null},des=0,ant={},mxs=null;
+const agora=()=>Date.now()/1e3+des;
+const col=()=>{const o=Object.entries(S.coletores).filter(([,s])=>s.online);return(o.find(([,s])=>s.tipo==='esp32-p4')||o[0]||[Object.keys(S.vivo)[0]])[0]};
+async function carrega(){const d=await(await fetch('/api/estado')).json();S=d;des=d.agora-Date.now()/1e3;tudo()}
+function tudo(){topo();aparelhos();graf();prot();evs()}
+function topo(){const A=S.ativos,t=agora();$('k1').textContent=A.filter(a=>a.presente).length;$('k2').textContent=A.length;
+ $('k3').textContent=A.filter(novo).length;
+ $('cs').innerHTML=Object.entries(S.coletores).sort().map(([c,s])=>`<span class="pill" title="${E(s.ip)} · ${E(s.fw)}">${s.online?'🟢':'🔴'} ${E(c)} <span class="v">${s.tipo==='esp32-p4'?'ESP32-P4':'sensor Linux'}${s.online?'':' · fora'}</span></span>`).join(' ')}
+const menor=()=>Math.min(...S.ativos.map(a=>a.primeiro));
+function novo(a){return a.primeiro>agora()-86400&&a.primeiro>menor()+900}
+const ipn=i=>i?i.split('.').reduce((s,x)=>s*256+ +x,0):1e12;
+function faixa(a){const p=new Set(S.presenca[a.mac]||[]),d=S.slot-(S.desde??S.slot);if(a.presente)p.add(0);let h='';for(let i=47;i>=0;i--){const k=[i*3,i*3+1,i*3+2];h+=`<i class="${k.some(x=>p.has(x))?'s':i*3>d?'v':''}"></i>`}return h}
+function aparelhos(){const q=$('q').value.toLowerCase(),f=$('so').value,o=$('or').value;
+ const L=S.ativos.filter(a=>(!q||[a.nome,a.mac,a.fab,a.pn,...a.ips].join(' ').toLowerCase().includes(q))&&(f==='t'||f==='p'&&a.presente||f==='a'&&!a.presente||f==='n'&&novo(a)||f==='s'&&!a.nome))
+ .sort((a,b)=>o==='taxa'?b.taxa-a.taxa:o==='rec'?b.primeiro-a.primeiro:ipn(a.ip)-ipn(b.ip));
+ $('ds').innerHTML=L.map(a=>`<button class="d${a.presente?'':' x'}${novo(a)?' n':''}${ant[a.mac]!==undefined&&a.ultimo>ant[a.mac]+1&&a.taxa>0?' p':''}" data-m="${a.mac}"><b>${a.presente?'●':'○'} ${E(a.nome||a.fab)}</b><div>${E(a.ip||'sem IP')}${novo(a)?' · novo':''} · ${N(a.taxa,1)} q/s</div><div>${E(a.nome?a.fab:a.mac)}</div><div class="st">${faixa(a)}</div></button>`).join('')||'<p class="v">Nenhum aparelho neste filtro.</p>';
+ S.ativos.forEach(a=>ant[a.mac]=a.ultimo)}
+$('ds').onclick=e=>{const b=e.target.closest('.d');if(!b)return;const a=S.ativos.find(x=>x.mac===b.dataset.m);$('dn').textContent=a.nome||a.fab;
+ $('dt').innerHTML=[['MAC',a.mac],['IP',a.ips.join(', ')||'–'],['Fabricante',a.fab],['Nome PROFINET',a.pn||'–'],['Protocolos',a.protos.join(', ')],['Visto primeiro',DH(a.primeiro)],['Visto por último',DH(a.ultimo)],['Agora',(a.presente?'presente':'ausente')+` · ${N(a.taxa,2)} quadros/s`]].map(r=>`<tr><td>${r[0]}</td><td>${E(r[1])}</td></tr>`).join('');$('dl').showModal()};
+['q','so','or'].forEach(i=>$(i).oninput=aparelhos);
+function graf(){const c=col(),V=(S.vivo[c]||[]),w=$('gr').clientWidth,h=200,L=38,B=20,t1=agora(),X=t=>L+(w-L-8)*(1-(t1-t)/300);$('qc').textContent=c||'';
+ const D=V.filter(v=>v.ts>t1-300),m=Math.max(5,...D.map(v=>v.qps)),e=10**Math.floor(Math.log10(m)),M=[1,2,5,10].map(x=>x*e).find(x=>x>=m),Y=v=>h-B-(h-B-10)*v/M;let s='';
+ for(const k of[0,.5,1])s+=`<line x1="${L}" x2="${w-8}" y1="${Y(M*k)}" y2="${Y(M*k)}" stroke="#303030"/><text x="${L-6}" y="${Y(M*k)+4}" text-anchor="end">${N(M*k,1)}</text>`;
+ for(const k of[5,4,3,2,1,0])s+=`<text x="${X(t1-k*60)}" y="${h-4}" text-anchor="${k?'middle':'end'}">${k?'−'+k+' min':'agora'}</text>`;
+ if(D.length){let p='',u=0;D.forEach(v=>{p+=(u&&v.ts-u<5?'L':'M')+X(v.ts).toFixed(1)+' '+Y(v.qps).toFixed(1);u=v.ts});s+=`<path d="${p}" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round"/>`}
+ let z=null;if(mxs!==null&&D.length){z=D.reduce((a,b)=>Math.abs(X(b.ts)-mxs)<Math.abs(X(a.ts)-mxs)?b:a);s+=`<line x1="${X(z.ts)}" x2="${X(z.ts)}" y1="10" y2="${h-B}" stroke="#9c9c9c"/><circle cx="${X(z.ts)}" cy="${Y(z.qps)}" r="5" fill="#338ced" stroke="#191919" stroke-width="2"/>`;
+  $('tip').innerHTML=`${H(z.ts)}<br><b>${N(z.qps,1)}</b> quadros/s · ${bps(z.bps)}`;$('tip').style.display='block';$('tip').style.left=Math.min(X(z.ts)+10,w-175)+'px';$('tip').style.top='12px'}else $('tip').style.display='none';
+ $('sv').setAttribute('viewBox',`0 0 ${w} ${h}`);$('sv').innerHTML=s;const l=D.slice(-5);$('k4').textContent=l.length?N(l.reduce((a,v)=>a+v.qps,0)/l.length,1):'–';$('k5').textContent=l.length?bps(l.reduce((a,v)=>a+v.bps,0)/l.length):'–'}
+$('gr').onpointermove=e=>{mxs=e.clientX-$('gr').getBoundingClientRect().left;graf()};$('gr').onpointerleave=()=>{mxs=null;graf()};onresize=graf;
+const PN={arp:'ARP',ipv4:'IPv4',ipv6:'IPv6',dhcp:'DHCP',mdns:'mDNS',ssdp:'SSDP',profinet:'PROFINET',lldp:'LLDP',outro:'Outros'};
+function prot(){const p={};(S.vivo[col()]||[]).filter(v=>v.ts>agora()-60).forEach(v=>{for(const k in v.protos)p[k]=(p[k]||0)+v.protos[k]});const m=Math.max(1,...Object.values(p));
+ $('pr').innerHTML=Object.keys(PN).map(k=>`<div class="b"><span>${PN[k]}</span><i style="width:${100*(p[k]||0)/m}%"></i><em>${N(p[k])}</em></div>`).join('')}
+const IC={novo:'🆕',saiu:'⚪',voltou:'🟢',ip:'🔀',coletor:'📡'};
+function evs(){$('ev').innerHTML=S.eventos.slice(0,60).map(e=>`<div><time>${DH(e.ts)}</time>${IC[e.tipo]||''} ${E(e.txt)}</div>`).join('')||'<p class="v">Nada ainda. Aqui aparecem aparelho novo, quem saiu, quem voltou e troca de IP.</p>'}
+$('vr').onclick=async()=>{const b=$('vr');b.disabled=true;try{const r=await(await fetch('/api/varrer',{method:'POST',headers:{'X-Painel':'1'}})).json();b.textContent=r.coletores.length?'Varrendo…':'Nenhum coletor no ar'}catch{b.textContent='Falhou'}setTimeout(()=>{b.disabled=false;b.textContent='Varrer agora'},4000)};
+const es=new EventSource('/api/fluxo');es.onopen=()=>{$('cx').textContent='🟢 ao vivo';carrega()};es.onerror=()=>$('cx').textContent='🔴 reconectando…';
+es.addEventListener('trafego',e=>{const v=JSON.parse(e.data),a=S.vivo[v.coletor]??=[];a.push(v);if(a.length>300)a.shift();if(v.coletor===col()){graf();prot()}});
+es.addEventListener('ativos',e=>{const d=JSON.parse(e.data);S.ativos=d.ativos;S.coletores=d.coletores;des=d.agora-Date.now()/1e3;topo();aparelhos()});
+es.addEventListener('evento',e=>{S.eventos.unshift(JSON.parse(e.data));evs()});setInterval(carrega,3e5);
+</script></body></html>

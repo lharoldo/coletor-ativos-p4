@@ -1,0 +1,9 @@
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/sdkconfig.local
+firmware/managed_components/
+firmware/dependencies.lock
+__pycache__/
+*.db
+*.env

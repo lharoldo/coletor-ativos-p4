@@ -1,0 +1,15 @@
+[Unit]
+Description=Coletor de ativos: sensor Linux (referencia)
+After=network-online.target
+Wants=network-online.target
+[Service]
+EnvironmentFile=/etc/coletor.env
+Environment=IFACE=eth0 ID=linux-01
+ExecStart=/usr/bin/python3 /opt/coletor/sensor_linux.py
+User=coletor
+AmbientCapabilities=CAP_NET_RAW
+NoNewPrivileges=yes
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target

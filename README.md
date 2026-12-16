@@ -14,7 +14,8 @@ Artigo sobre o projeto: [O que está ligado na sua rede agora?](https://www.link
 |---|---|
 | Servidor, banco e painel | Em uso |
 | Sensor em Linux | Em uso; é a origem dos dados da imagem |
-| Firmware do ESP32-P4 | Compila no ESP-IDF 6.1.1, **ainda não testado na placa** |
+| Firmware do ESP32-P4 | 0.2.2 em teste na placa desde 15/12/2026; compila no ESP-IDF 6.1.1 |
+| Atualização pela rede (OTA) | Testada na placa, inclusive a volta automática à versão anterior quando a nova não obtém IP |
 | Leitura de PROFINET | Escrita, não testada com equipamento real |
 | Registro em microSD | A fazer |
 

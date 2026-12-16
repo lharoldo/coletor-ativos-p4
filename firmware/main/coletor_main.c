@@ -207,7 +207,8 @@ static void envia_dcp(void)
 
 static void t_sondas(void *x)
 {
-    int64_t prox_arp = 0, prox_dcp = 0;
+    /* 1ª varredura só 60 s depois de ligar: sobra tempo para um OTA mesmo se a varredura derrubar a rede */
+    int64_t prox_arp = 60, prox_dcp = 60;
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(500));
         if (!s_ip) continue;
@@ -274,6 +275,17 @@ static void pub_status(txt_t *t)
     pub(BASE "/status", t, 1, 1);
 }
 
+/* Sem broker por 10 min: reinicia (rede travada não se recupera sozinha). Não interrompe OTA em curso. */
+#define SEM_BROKER_US (600LL * 1000000)
+static volatile bool s_em_ota;
+static void vigia_broker(void)
+{
+    static int64_t ok_us;
+    int64_t t = esp_timer_get_time();
+    if (s_mqtt_ok || s_em_ota) ok_us = t;
+    else if (t - ok_us > SEM_BROKER_US) { ESP_LOGE(TAG, "sem broker ha 10 min, reiniciando"); esp_restart(); }
+}
+
 static void t_publica(void *x)
 {
     txt_t t = {.cap = 12288};
@@ -286,6 +298,7 @@ static void t_publica(void *x)
     for (;;) {
         vTaskDelayUntil(&tk, pdMS_TO_TICKS(1000));
         seg++;
+        vigia_broker();
         int64_t ag = esp_timer_get_time();
         double dt = (ag - ant) / 1e6;
         ant = ag;
@@ -353,7 +366,7 @@ static void ev_mqtt(void *arg, esp_event_base_t base, int32_t id, void *data)
 /* ---------- atualização pela rede ---------- */
 static void t_reinicia(void *x) { vTaskDelay(pdMS_TO_TICKS(1000)); esp_restart(); }
 
-static esp_err_t h_ota(httpd_req_t *r)
+static esp_err_t recebe_ota(httpd_req_t *r)
 {
     char tk[80] = "";
     httpd_req_get_hdr_value_str(r, "X-Token", tk, sizeof tk);
@@ -365,24 +378,40 @@ static esp_err_t h_ota(httpd_req_t *r)
 
     const esp_partition_t *dst = esp_ota_get_next_update_partition(NULL);
     esp_ota_handle_t h;
-    if (!dst || esp_ota_begin(dst, OTA_WITH_SEQUENTIAL_WRITES, &h) != ESP_OK)
-        return httpd_resp_send_err(r, HTTPD_500_INTERNAL_SERVER_ERROR, "ota_begin");
+    esp_err_t e = dst ? esp_ota_begin(dst, OTA_WITH_SEQUENTIAL_WRITES, &h) : ESP_ERR_NOT_FOUND;
+    char m[96];
+    if (e != ESP_OK) {
+        snprintf(m, sizeof m, "ota_begin: %s", esp_err_to_name(e));
+        return httpd_resp_send_err(r, HTTPD_500_INTERNAL_SERVER_ERROR, m);
+    }
     char *b = malloc(4096);
     int falta = r->content_len, k = 0, espera = 0;
     bool bom = b != NULL && falta > 0;
     while (bom && falta > 0) {
         k = httpd_req_recv(r, b, falta < 4096 ? falta : 4096);
         if (k == HTTPD_SOCK_ERR_TIMEOUT && ++espera < 5) continue;
-        bom = k > 0 && esp_ota_write(h, b, k) == ESP_OK;
+        bom = k > 0 && (e = esp_ota_write(h, b, k)) == ESP_OK;
         falta -= k > 0 ? k : 0;
     }
     free(b);
-    if (!bom) { esp_ota_abort(h); return httpd_resp_send_err(r, HTTPD_500_INTERNAL_SERVER_ERROR, "gravacao"); }
+    if (!bom) {
+        esp_ota_abort(h);
+        snprintf(m, sizeof m, "gravacao: %s, recv=%d, faltam=%d", esp_err_to_name(e), k, falta);
+        return httpd_resp_send_err(r, HTTPD_500_INTERNAL_SERVER_ERROR, m);
+    }
     if (esp_ota_end(h) != ESP_OK || esp_ota_set_boot_partition(dst) != ESP_OK)
         return httpd_resp_send_err(r, HTTPD_400_BAD_REQUEST, "imagem invalida");
     httpd_resp_sendstr(r, "ok, reiniciando\n");
     xTaskCreate(t_reinicia, "reinicia", 2048, NULL, 5, NULL);
     return ESP_OK;
+}
+
+static esp_err_t h_ota(httpd_req_t *r)
+{
+    s_em_ota = true;
+    esp_err_t e = recebe_ota(r);
+    s_em_ota = false;
+    return e;
 }
 
 static void inicia_ota(void)
@@ -394,6 +423,56 @@ static void inicia_ota(void)
     static const httpd_uri_t u = {.uri = "/ota", .method = HTTP_POST, .handler = h_ota};
     if (httpd_start(&s, &c) == ESP_OK) httpd_register_uri_handler(s, &u);
 }
+
+#if CONFIG_COLETOR_AUTOTESTE
+#include "esp_image_format.h"
+#include "lwip/sockets.h"
+/* Bancada, sem rede: POST /ota para 127.0.0.1 com a própria imagem. Sem IP, a imagem nova deve voltar sozinha. */
+static void t_autoteste(void *x)
+{
+    const esp_partition_t *eu = esp_ota_get_running_partition();
+    esp_ota_img_states_t st = ESP_OTA_IMG_UNDEFINED;
+    esp_err_t e = esp_ota_get_state_partition(eu, &st);
+    printf("AUTOTESTE rodando=%s estado=%d (%s) v%s\n", eu->label, (int)st, esp_err_to_name(e), esp_app_get_description()->version);
+    if (st == ESP_OTA_IMG_PENDING_VERIFY) {
+        printf("AUTOTESTE 1/2 OK: imagem recebida por OTA iniciou; aguardando a volta automatica (90 s)\n");
+        vTaskDelete(NULL);
+    }
+    if (esp_ota_get_last_invalid_partition()) {
+        printf("AUTOTESTE 2/2 OK: sem IP, voltou sozinha para %s\nAUTOTESTE FIM\n", eu->label);
+        vTaskDelete(NULL);
+    }
+    vTaskDelay(pdMS_TO_TICKS(3000));
+    esp_partition_pos_t pos = {.offset = eu->address, .size = eu->size};
+    esp_image_metadata_t im = {0};
+    e = esp_image_get_metadata(&pos, &im);
+    uint8_t *b = malloc(4096);
+    struct sockaddr_in d = {.sin_family = AF_INET, .sin_port = htons(80), .sin_addr.s_addr = htonl(INADDR_LOOPBACK)};
+    int s = socket(AF_INET, SOCK_STREAM, 0);
+    if (e != ESP_OK || !b || s < 0 || connect(s, (struct sockaddr *)&d, sizeof d)) {
+        printf("AUTOTESTE FALHOU antes do envio: imagem=%s sock=%d errno=%d\n", esp_err_to_name(e), s, errno);
+        vTaskDelete(NULL);
+    }
+    int n = snprintf((char *)b, 4096, "POST /ota HTTP/1.1\r\nHost: p4\r\nX-Token: %s\r\nContent-Length: %lu\r\n\r\n",
+                     CONFIG_COLETOR_OTA_TOKEN, (unsigned long)im.image_len);
+    bool ok = send(s, b, n, 0) == n;
+    uint32_t o = 0;
+    int64_t t0 = esp_timer_get_time();
+    while (ok && o < im.image_len) {
+        uint32_t k = im.image_len - o < 4096 ? im.image_len - o : 4096;
+        ok = esp_partition_read(eu, o, b, k) == ESP_OK;
+        for (uint32_t j = 0; ok && j < k;) { int w = send(s, b + j, k - j, 0); if (w <= 0) ok = false; else j += w; }
+        if (ok) o += k;
+    }
+    printf("AUTOTESTE enviou %lu de %lu bytes em %lld ms\n", (unsigned long)o, (unsigned long)im.image_len,
+           (long long)((esp_timer_get_time() - t0) / 1000));
+    n = recv(s, b, 4095, 0);
+    b[n > 0 ? n : 0] = 0;
+    printf("AUTOTESTE resposta: %s\n", n > 0 ? (char *)b : "(nenhuma)");
+    if (n <= 0 || !strstr((char *)b, " 200 ")) printf("AUTOTESTE FALHOU\n");
+    vTaskDelete(NULL);
+}
+#endif
 
 /* Imagem nova que não pega IP em 90 s volta para a anterior. */
 static void t_confirma(void *x)
@@ -477,4 +556,8 @@ void app_main(void)
     inicia_eth();
     xTaskCreate(t_publica, "publica", 8192, NULL, 5, NULL);
     xTaskCreate(t_sondas, "sondas", 4096, NULL, 4, NULL);
+#if CONFIG_COLETOR_AUTOTESTE
+    inicia_ota();
+    xTaskCreate(t_autoteste, "autoteste", 6144, NULL, 4, NULL);
+#endif
 }

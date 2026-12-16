@@ -1,4 +1,5 @@
 firmware/build/
+firmware/build-teste/
 firmware/sdkconfig
 firmware/sdkconfig.old
 firmware/sdkconfig.local

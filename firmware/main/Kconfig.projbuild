@@ -8,6 +8,9 @@ menu "Coletor de ativos"
     config COLETOR_OTA_TOKEN
         string "Token da atualizacao pela rede (vazio = OTA desligada)"
         default ""
+    config COLETOR_AUTOTESTE
+        bool "Autoteste do OTA na bancada (a placa envia a imagem para si mesma; so USB, sem rede)"
+        default n
     config COLETOR_VARRE_S
         int "Intervalo da varredura ARP (s)"
         default 60
